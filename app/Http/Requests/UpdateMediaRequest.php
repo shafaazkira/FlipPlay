@@ -2,37 +2,30 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule; // Tambahkan ini
+use Illuminate\Validation\Rule;
 
 class UpdateMediaRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return true; // <--- UBAH JADI TRUE
+        return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
+        // Ambil ID media dari URL
+        $mediaId = $this->route('media') ? $this->route('media')->id : null;
+
         return [
-            // Gunakan Rule::unique dan kecualikan ID yang sedang diupdate agar tidak error "title sudah ada"
+            // 'sometimes' artinya boleh tidak dikirim saat update
             'title' => [
-                'required', 
-                'string', 
-                'max:255', 
-                Rule::unique('media', 'title')->ignore($this->route('media'))
+                'sometimes', 'string', 'max:255',
+                Rule::unique('media', 'title')->ignore($mediaId) // Abaikan ID ini saat cek duplikat
             ],
-            'type' => ['required', 'string'],
-            'genre' => ['required', 'string'],
+            'type' => 'sometimes|string|max:255',
+            'genre' => 'sometimes|string|max:255',
+            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ];
     }
 }

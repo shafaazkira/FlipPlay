@@ -10,7 +10,7 @@ class Media extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'type', 'genre'];
+    protected $fillable = ['title', 'type', 'genre', 'thumbnail'];
 
     /**
      * Relasi Many-to-Many ke Model User.
